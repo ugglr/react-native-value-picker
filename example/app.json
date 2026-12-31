@@ -1,0 +1,7 @@
+{
+  "expo": {
+    "name": "Value Picker Example",
+    "slug": "value-picker-example",
+    "platforms": ["ios", "android"]
+  }
+}
