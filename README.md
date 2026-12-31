@@ -17,6 +17,8 @@ The Native picker on Android is a modal / dropdown design which is vastly differ
 | -------------------------------------------- | ---------------------------------------------------------- |
 | ![basic example](./assets/basic_example.gif) | ![Bottom Sheet Example](./assets/bottom_sheet_example.gif) |
 
+You can also [try the example live in Expo Snack][snack], it runs in your browser or on your phone with Expo Go.
+
 ### Install into project
 
 ```
@@ -133,3 +135,5 @@ Issues and PRs are welcome! Before you open a PR please run:
 npm run typecheck
 npm test
 ```
+
+[snack]: https://snack.expo.dev/?name=react-native-value-picker&dependencies=react-native-value-picker,react-native-raw-bottom-sheet&files=%7B%22App.tsx%22%3A%7B%22type%22%3A%22CODE%22,%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fugglr%2Freact-native-value-picker%2Fmaster%2Fexample%2Fsrc%2FApp.tsx%22%7D,%22BasicExample.tsx%22%3A%7B%22type%22%3A%22CODE%22,%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fugglr%2Freact-native-value-picker%2Fmaster%2Fexample%2Fsrc%2FBasicExample.tsx%22%7D,%22BottomSheetExample.tsx%22%3A%7B%22type%22%3A%22CODE%22,%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fugglr%2Freact-native-value-picker%2Fmaster%2Fexample%2Fsrc%2FBottomSheetExample.tsx%22%7D,%22mockData.ts%22%3A%7B%22type%22%3A%22CODE%22,%22url%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2Fugglr%2Freact-native-value-picker%2Fmaster%2Fexample%2Fsrc%2FmockData.ts%22%7D%7D

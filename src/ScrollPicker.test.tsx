@@ -188,6 +188,59 @@ test.each([
   consoleWarn.mockRestore();
 });
 
+const layoutPicker = async (height: number) => {
+  const container = screen.container.queryAll(
+    (element) => element.props.onLayout && styleOf(element).height === '90%',
+  )[0]!;
+  await fireEvent(container, 'layout', {
+    nativeEvent: {layout: {x: 0, y: 0, width: 300, height}},
+  });
+};
+
+test('shows every row when the whole list fits', async () => {
+  await render(
+    <ScrollPicker list={numbers(6)} currentValue={6} onItemPress={noop} />,
+  );
+  await layoutPicker(6 * ITEM_HEIGHT);
+
+  expect(screen.getAllByRole('button')).toHaveLength(6);
+  expect(row('Number 6')).toBeSelected();
+});
+
+test('still opens at the picked item when the list does not quite fit', async () => {
+  await render(
+    <ScrollPicker list={numbers(6)} currentValue={6} onItemPress={noop} />,
+  );
+  await layoutPicker(6 * ITEM_HEIGHT - 1);
+
+  expect(screen.queryByText('Number 3')).toBeNull();
+  expect(screen.getByText('Number 4')).toBeOnTheScreen();
+});
+
+test('starts over from the top when a longer list fits, without a gap', async () => {
+  await render(
+    <ScrollPicker list={numbers(20)} currentValue={20} onItemPress={noop} />,
+  );
+  await layoutPicker(20 * ITEM_HEIGHT);
+
+  // The first batch from the top, FlatList adds the rest after it
+  expect(screen.getAllByRole('button')).toHaveLength(10);
+  expect(screen.getByText('Number 1')).toBeOnTheScreen();
+  expect(screen.queryByText('Number 20')).toBeNull();
+});
+
+test('keeps the rows mounted when the picker shrinks, like in a closing sheet', async () => {
+  await render(
+    <ScrollPicker list={numbers(6)} currentValue={6} onItemPress={noop} />,
+  );
+  await layoutPicker(6 * ITEM_HEIGHT);
+  const before = row('Number 6');
+  await layoutPicker(100);
+
+  expect(screen.getAllByRole('button')).toHaveLength(6);
+  expect(row('Number 6')).toBe(before);
+});
+
 test('renders an empty list', async () => {
   await render(<ScrollPicker list={[]} onItemPress={noop} />);
 

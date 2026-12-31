@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {
   type ColorValue,
   FlatList,
@@ -52,7 +53,13 @@ export function ScrollPicker<T>({
   showsVerticalScrollIndicator = true,
   initialNumToRender,
 }: ScrollPickerProps<T>) {
+  const [maxHeight, setMaxHeight] = useState(0);
   const pickedIndex = list.findIndex((item) => item.value === currentValue);
+
+  // FlatList leaves the rows above initialScrollIndex blank until it scrolls,
+  // which never happens when all rows fit. Those lists have to open at the top.
+  // Goes by the tallest height so far, so a closing sheet doesn't undo it.
+  const allRowsFit = list.length * ITEM_HEIGHT <= maxHeight;
 
   // || and not default values, so null and '' fall back too
   const labelStyle = {color: labelColor || 'black'};
@@ -60,12 +67,21 @@ export function ScrollPicker<T>({
   const separatorStyle = {backgroundColor: separatorColor || '#DEE2EE'};
 
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      onLayout={(event) => {
+        const {height} = event.nativeEvent.layout;
+        setMaxHeight((max) => Math.max(max, height));
+      }}>
       <FlatList
+        // FlatList only reads initialScrollIndex when it mounts
+        key={allRowsFit ? 'fits' : 'scrolls'}
         data={list}
         keyExtractor={(_, index) => String(index)}
         initialNumToRender={initialNumToRender}
-        initialScrollIndex={Math.max(0, pickedIndex - ROWS_ABOVE_PICKED)}
+        initialScrollIndex={
+          allRowsFit ? 0 : Math.max(0, pickedIndex - ROWS_ABOVE_PICKED)
+        }
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         getItemLayout={(_, index) => ({
           length: ITEM_HEIGHT,
