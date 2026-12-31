@@ -7,9 +7,9 @@
 
 Cross-Platform iOS style picker for react native.
 
-Small, Performant
+Small, Performant, written in TypeScript and with no dependencies
 
-The Native picker on Android is a modal / dropdown design which is vastly different from the native iOS picker. In my current project we wanted a design more similar to the iOS native picker, and thus I created this Scroll Picker as a replacement on Android, but it works equally well on iOS for instance as an alternative to [@react-native-community/picker](https://github.com/react-native-community/react-native-picker) native iOS picker module.
+The Native picker on Android is a modal / dropdown design which is vastly different from the native iOS picker. In my current project we wanted a design more similar to the iOS native picker, and thus I created this Scroll Picker as a replacement on Android, but it works equally well on iOS for instance as an alternative to [@react-native-picker/picker](https://github.com/react-native-picker/picker) native iOS picker module.
 
 ### Examples
 
@@ -20,249 +20,116 @@ The Native picker on Android is a modal / dropdown design which is vastly differ
 ### Install into project
 
 ```
+npm install react-native-value-picker
+```
+
+or
+
+```
 yarn add react-native-value-picker
 ```
 
+It's only JavaScript, so there are no pods to install & it works in Expo Go.
+
+Needs React 17 and React Native 0.64 or later.
+
 **import and usage**
 
-```
+```tsx
+import {useState} from 'react';
+import {View} from 'react-native';
 import {ScrollPicker} from 'react-native-value-picker';
 
-        ...
+const LIST = [
+  {value: 'se', label: 'Sweden'},
+  {value: 'tw', label: 'Taiwan'},
+  {value: 'jp', label: 'Japan'},
+];
 
-        <ScrollPicker
-          // We need to tell the picker the current picked value
-          currentValue={pickedValue}
-          // The picker is a pure component so we need to tell it
-          // what data it needs to subscribe to, otherwise it won't
-          // re-render
-          extraData={pickedValue}
-          // The array of objects which makes up the list
-          list={MOCK_DATA}
-          // Callback function to update the picked value
-          onItemPress={setPickedValue}
-          // Changes the text color in the list
-          labelColor="blue"
-          // Changes color of the row separator in the list
-          separatorColor="purple"
-          // Changes color of the text of the picked item in the list
-          selectedColor="red"
-        />
+function CountryPicker() {
+  const [country, setCountry] = useState('se');
 
-        ...
+  return (
+    // The picker fills 90% of its parent, so the parent needs a height
+    <View style={{height: 180, alignItems: 'center'}}>
+      <ScrollPicker
+        // The array of objects which makes up the list
+        list={LIST}
+        // We need to tell the picker the current picked value
+        currentValue={country}
+        // Callback function to update the picked value
+        onItemPress={setCountry}
+        // Changes the text color in the list
+        labelColor="blue"
+        // Changes color of the row separator in the list
+        separatorColor="purple"
+        // Changes color of the text of the picked item in the list
+        selectedColor="red"
+      />
+    </View>
+  );
+}
 ```
 
 **Picker List Data Structure**
 
 the list prop requires an array of Objects according to the below structure.
 
-- value: the API value
+- value: the API value, can be of any type but should be unique in the list
 - label: the text rendered into the picker list.
 
-```
-export const MOCK_DATA = [
-  {
-    value: 1,
-    label: 'Number 1',
-  },
-  {
-    value: 2,
-    label: 'Number 2',
-  },
-  {
-    value: 15,
-    label: 'Number 15',
-  },
-  {
-    value: 16,
-    label: 'Number 16',
-  },
+```ts
+const LIST = [
+  {value: 1, label: 'Number 1'},
+  {value: 2, label: 'Number 2'},
+  {value: 15, label: 'Number 15'},
 ];
-```
-
-### Run the examples Locally
-
-Clone project
-
-```
-git clone https://github.com/ugglr/react-native-value-picker.git
-```
-
-move into the examples folder.
-
-```
-cd react-native-value-picker && cd examples
-```
-
-in examples root
-
-```
-yarn
-```
-
-**iOS**
-Install pods and go back to examples root
-
-```
-cd ios && pod install && cd ..
-```
-
-Run react native
-
-```
-yarn run ios
-```
-
-**Android**
-run react native in examples root
-
-```
-yarn run android
 ```
 
 ### ScrollPicker Props
 
-| Prop             | Description                                                                                                                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `currentValue`   | Tells the picker the current picked value                                                                                                                                                                                                                     |
-| `extraData`      | The underlying RN component which creates the list is FlatList. Which means, as a FlatList it is a pure component and won't re-render, unless it subscribes to a piece of data that will trigger a re-render.                                                 |
-| `list`           | The array of objects which makes up the list. Each Object in the Array needs to have a value-field, and a label-field. Value is the API value which the developer needs to user to pick. Label is the verbose friendly String which is displayed to the user. |
-| `onItemPress`    | Callback which get's executed when user presses an Item in the picker list.                                                                                                                                                                                   |
-| `labelColor`     | Changes the un-picked text color of the Items in the list                                                                                                                                                                                                     |
-| `separatorColor` | Changes color of the separator lines between the Items in the list.                                                                                                                                                                                           |
-| `selectedColor`  | Changes the picked Item text color                                                                                                                                                                                                                            |
+| Prop                           | Required | Description                                                                                                       |
+| ------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `list`                         | yes      | The array of objects which makes up the list, see the structure above                                             |
+| `onItemPress`                  | yes      | Callback which gets executed with the value of the item when the user presses it                                  |
+| `currentValue`                 |          | Tells the picker the current picked value. The list opens with it in view. Leave it out if nothing is picked yet  |
+| `labelColor`                   |          | Changes the un-picked text color of the items in the list, `black` by default                                     |
+| `selectedColor`                |          | Changes the picked item text color, `blue` by default                                                             |
+| `separatorColor`               |          | Changes color of the separator lines between the items in the list, `#DEE2EE` by default                          |
+| `showsVerticalScrollIndicator` |          | Set to `false` to hide the scroll bar, `true` by default                                                          |
+| `initialNumToRender`           |          | How many items to render in the first batch, passed on to the underlying `FlatList`                               |
+| `extraData`                    |          | Deprecated. You don't need it anymore, the picker re-renders by itself                                            |
 
-### Example Code
+### TypeScript
 
-**BasicExample.js**
+The types are included. The type of your values follows through from `list` to `onItemPress`, and if you need the types themselves they are exported too:
 
-```
-import React, {useState} from 'react';
-import {View, Text, StyleSheet} from 'react-native';
-
-import {ScrollPicker} from 'react-native-value-picker';
-
-import {MOCK_DATA} from './mockData';
-
-function BasicExample() {
-  const [pickedValue, setPickedValue] = useState(7);
-
-  return (
-    <View style={styles.Container}>
-      <Text style={styles.Title}>Basic Example</Text>
-      <Text>Current Value Picked: {pickedValue}</Text>
-
-      <View style={styles.PickerContainer}>
-        <ScrollPicker
-          currentValue={pickedValue}
-          extraData={pickedValue}
-          list={MOCK_DATA}
-          onItemPress={setPickedValue}
-        />
-      </View>
-      <Text style={{fontSize: 22, textAlign: 'center'}}>
-        We can customize the look by setting the labelColor, separatorColor and
-        selectedColor props
-      </Text>
-      <View style={styles.PickerContainer}>
-        <ScrollPicker
-          // We need to tell the picker the current picked value
-          currentValue={pickedValue}
-          // The picker is a pure component so we need to tell it
-          // what data it needs to subscribe to, otherwise it won't
-          // re-render
-          extraData={pickedValue}
-          // The array of objects which makes up the list
-          list={MOCK_DATA}
-          // Callback function to update the picked value
-          onItemPress={setPickedValue}
-          // Changes the text color in the list
-          labelColor="blue"
-          // Changes color of the row separator in the list
-          separatorColor="purple"
-          // Changes color of the text of the picked item in the list
-          selectedColor="red"
-        />
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-... see example file for styles ...
-});
-
-export default BasicExample;
-
+```ts
+import type {PickerItem, ScrollPickerProps} from 'react-native-value-picker';
 ```
 
-**Bottom Sheet Example**
+### Run the example locally
+
+The [example](./example) is an Expo app which uses the source in `src` directly, so changes to the component show up right away. It has the basic example & one with the picker inside of a bottom sheet.
 
 > Note:
 > The bottom sheet component is not included in the package. I'm using [react-native-raw-bottom-sheet](https://github.com/nysamnang/react-native-raw-bottom-sheet)
 
 ```
-import React, {useRef, useState} from 'react';
-import {View, Text, Button, StyleSheet} from 'react-native';
-import RBSheet from 'react-native-raw-bottom-sheet';
+git clone https://github.com/ugglr/react-native-value-picker.git
+cd react-native-value-picker
+npm install
+cd example
+npm start
+```
 
-import {ScrollPicker} from 'react-native-value-picker';
+Then press `i` for iOS, `a` for Android, or scan the QR code with Expo Go on your phone.
 
-import {MOCK_DATA} from './mockData';
+### Contributing
 
-function BottomSheetExample() {
-  const [pickedValue, setPickedValue] = useState(7);
-  const refRBSheet = useRef();
+Issues and PRs are welcome! Before you open a PR please run:
 
-  return (
-    <View style={styles.Container}>
-
-    ...
-
-      <RBSheet
-        ref={refRBSheet}
-        closeOnDragDown={true}
-        closeOnPressMask={true}
-        height={300}
-        customStyles={{
-          draggableIcon: {
-            backgroundColor: '#000',
-          },
-          container: {
-            borderRadius: 12,
-          },
-        }}>
-        {/* Start of Scroll Picker */}
-        {/*
-            The underlying FlatList is not wrapped with a View.
-            So to align it in the sheet I wrap the picker and control
-            the positioning. I like that approach because devs has full control
-            over how the picker is placed & aligned.
-        */}
-        <View style={styles.SheetView}>
-          <ScrollPicker
-            // We need to tell the picker the current picked value
-            currentValue={pickedValue}
-            // The picker is a pure component so we need to tell it
-            // what data it needs to subscribe to, otherwise it won't
-            // re-render
-            extraData={pickedValue}
-            // The array of objects which makes up the list
-            list={MOCK_DATA}
-            // Callback function to update the picked value
-            onItemPress={setPickedValue}
-          />
-        </View>
-        {/* End of Scroll Picker */}
-      </RBSheet>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-... see the example file for styles ...
-});
-
-export default BottomSheetExample;
-
+```
+npm run typecheck
+npm test
 ```
